@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio interattivo di matematica per AI (AI 1, MAT A, MAT B)</title>
+<style>
+  :root {
+    --blu: #3473a5;
+    --blu-t: #dce8f3;
+    --verde: #2e8b57;
+    --verde-t: #ddf1e4;
+    --giallo: #c99a00;
+    --giallo-t: #fff4c7;
+    --rosso: #c0504d;
+    --rosso-t: #f8dddc;
+    --viola: #7a4fa3;
+    --viola-t: #ece3f5;
+    --grigio: #9aa7b5;
+    --grigio-t: #f4f6f8;
+    --testo: #1b1b27;
+    --sotto: #45505c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #f6f8fa;
+    color: var(--testo);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #d8e0e8;
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: 0 6px 20px rgba(27, 27, 39, 0.05);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1.5px solid #e6ecf2;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--testo);
+  }
+  .sub {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--sotto);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    border: 1.5px solid var(--grigio);
+    background: #ffffff;
+    color: var(--sotto);
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--blu); color: var(--blu); }
+  .tab-btn.active {
+    background: var(--blu);
+    border-color: var(--blu);
+    color: #ffffff;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: #fbfcfd;
+    border: 1.5px solid #dce3ea;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    color: var(--testo);
+  }
+  .mono { font-family: Consolas, monospace; }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .ctrl-row label {
+    min-width: 115px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .ctrl-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--blu);
+    cursor: pointer;
+  }
+  .val-pill {
+    min-width: 64px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--grigio-t);
+    border: 1px solid #d0d8e0;
+  }
+  .btn-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .preset-btn {
+    border: 1.5px solid var(--blu);
+    background: var(--blu-t);
+    color: var(--blu);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn.secondary {
+    border-color: var(--grigio);
+    background: #ffffff;
+    color: var(--sotto);
+  }
+  .preset-btn.active-toggle {
+    background: var(--blu);
+    color: #ffffff;
+  }
+  .bar-strip {
+    display: flex;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid #ffffff;
+    background: var(--grigio-t);
+    margin: 12px 0 16px;
+  }
+  .bar-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    transition: width 0.12s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .step-box {
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--grigio);
+    background: #ffffff;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+  }
+  .step-box.blu { background: var(--blu-t); border-color: var(--blu); }
+  .step-box.verde { background: var(--verde-t); border-color: var(--verde); }
+  .step-box.giallo { background: var(--giallo-t); border-color: var(--giallo); }
+  .step-box.viola { background: var(--viola-t); border-color: var(--viola); }
+  .step-box.rosso { background: var(--rosso-t); border-color: var(--rosso); }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .kpi {
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    border: 1.5px solid #dce3ea;
+    background: #ffffff;
+  }
+  .kpi .k-label { font-size: 12px; color: var(--sotto); font-weight: 700; }
+  .kpi .k-val { font-size: 22px; font-family: Consolas, monospace; font-weight: 700; margin-top: 4px; }
+
+  .svg-box {
+    width: 100%;
+    background: #ffffff;
+    border: 1.5px solid #dce3ea;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .matb-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+  }
+  .matb-table th {
+    font-size: 13px;
+    color: var(--sotto);
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .matb-table th.cut-after {
+    border-right: 3px dashed var(--blu);
+  }
+  .matb-table td {
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .matb-table td.cut-after {
+    border-right: 3px dashed var(--blu);
+  }
+  .slot-btn {
+    width: 100%;
+    padding: 9px 4px;
+    border-radius: 8px;
+    border: 1.5px solid var(--grigio);
+    background: var(--grigio-t);
+    color: var(--sotto);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .slot-btn.hit {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #ffffff;
+  }
+  .slot-btn:hover { filter: brightness(0.95); }
+  .mini-bar-bg {
+    width: 84px;
+    height: 16px;
+    border-radius: 5px;
+    border: 1.5px solid var(--viola);
+    background: #ffffff;
+    display: inline-block;
+    vertical-align: middle;
+    overflow: hidden;
+    margin-right: 6px;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    background: var(--viola);
+  }
+  .token-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .token-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .spin-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Laboratorio visivo: matematica per AI</h1>
+      <p class="sub">Esperimenti in aula per AI 1 (Softmax e Temperatura), MAT A (Vettori e Coseno) e MAT B (Recall@k e MRR)</p>
+    </div>
+    <nav class="tabs" aria-label="Moduli">
+      <button class="tab-btn active" data-tab="tab-ai1">1. Softmax e Temperatura</button>
+      <button class="tab-btn" data-tab="tab-mata">2. Vettori e Coseno</button>
+      <button class="tab-btn" data-tab="tab-matb">3. Precision, Recall@k e MRR</button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: AI 1 -->
+  <section id="tab-ai1" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Logit e temperatura ("Il ticket è stato ...")</h2>
+        <div class="ctrl-row">
+          <label for="l-chiuso" style="color: var(--blu)">logit chiuso</label>
+          <input id="l-chiuso" type="range" min="-3" max="5" step="0.1" value="2.0">
+          <span id="v-chiuso" class="val-pill">2.0</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="l-risolto" style="color: var(--verde)">logit risolto</label>
+          <input id="l-risolto" type="range" min="-3" max="5" step="0.1" value="1.0">
+          <span id="v-risolto" class="val-pill">1.0</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="l-aperto" style="color: var(--giallo)">logit aperto</label>
+          <input id="l-aperto" type="range" min="-3" max="5" step="0.1" value="0.0">
+          <span id="v-aperto" class="val-pill">0.0</span>
+        </div>
+        <hr style="border:none;border-top:1px solid #e2e8ef;margin:14px 0">
+        <div class="ctrl-row">
+          <label for="temp-slider">temperatura (T)</label>
+          <input id="temp-slider" type="range" min="0.1" max="5.0" step="0.1" value="1.0">
+          <span id="v-temp" class="val-pill">1.0</span>
+        </div>
+        <div class="btn-bar">
+          <button id="btn-t0" class="preset-btn secondary">T = 0 (scelta fissa)</button>
+          <button id="btn-t02" class="preset-btn secondary">T = 0.2</button>
+          <button id="btn-t1" class="preset-btn secondary">T = 1.0</button>
+          <button id="btn-t5" class="preset-btn secondary">T = 5.0</button>
+          <button id="btn-ai1-neg" class="preset-btn secondary">Caso negativo (2 / 1 / -3)</button>
+          <button id="btn-ai1-reset" class="preset-btn">Reset AI 1</button>
+        </div>
+        <p class="sub" id="ai1-note"></p>
+      </div>
+
+      <div class="card">
+        <h2>2. Dal calcolo esponenziale alla barra 100%</h2>
+        <div class="bar-strip" id="ai1-strip"></div>
+        <div id="ai1-steps"></div>
+        <div class="step-box viola" id="ai1-sum"></div>
+        <div class="step-box rosso" id="ai1-noexp" style="margin-bottom:0"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="spin-row">
+        <div>
+          <h2 style="margin-bottom:4px">3. Ruota della fortuna: campionamento (10 estrazioni)</h2>
+          <p class="sub" id="ai1-spin-summary" style="margin:0"></p>
+        </div>
+        <button id="btn-spin" class="preset-btn">Gira la ruota 10 volte (campionamento)</button>
+      </div>
+      <div class="token-chips" id="ai1-draws"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MAT A -->
+  <section id="tab-mata" class="panel">
+    <div class="btn-bar" style="margin-top:0">
+      <button class="preset-btn" data-uv="3,4,4,3">Simili [3,4] e [4,3] (0.96)</button>
+      <button class="preset-btn" data-uv="3,4,10,0">Trappola [3,4] e [10,0] (0.60)</button>
+      <button class="preset-btn" data-uv="3,4,6,8">Stessa direzione [3,4] e [6,8] (+1.00)</button>
+      <button class="preset-btn" data-uv="3,0,0,4">Perpendicolari [3,0] e [0,4] (0.00)</button>
+      <button class="preset-btn" data-uv="3,4,-3,-4">Opposti [3,4] e [-3,-4] (-1.00)</button>
+      <button id="btn-unit-toggle" class="preset-btn secondary active-toggle">Mostra cerchio unitario (raggio 1)</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Piano 2D (frecce reali e normalizzate)</h2>
+        <div class="svg-box">
+          <svg id="svg-mata" viewBox="0 0 560 400" width="100%"></svg>
+        </div>
+        <div style="margin-top:14px">
+          <div class="ctrl-row">
+            <label style="color:var(--blu)" for="ux">u = [u1, u2]</label>
+            <input id="ux" type="range" min="-10" max="10" step="1" value="3">
+            <input id="uy" type="range" min="-10" max="10" step="1" value="4">
+            <span id="u-pill" class="val-pill">[3, 4]</span>
+          </div>
+          <div class="ctrl-row">
+            <label style="color:var(--verde)" for="vx">v = [v1, v2]</label>
+            <input id="vx" type="range" min="-10" max="10" step="1" value="4">
+            <input id="vy" type="range" min="-10" max="10" step="1" value="3">
+            <span id="v-pill" class="val-pill">[4, 3]</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Conti passo per passo</h2>
+        <div id="mata-dot" class="step-box blu"></div>
+        <div id="mata-norms" class="step-box verde"></div>
+        <div id="mata-unit" class="step-box giallo"></div>
+        <div id="mata-cos" class="step-box viola"></div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="k-label">Prodotto scalare</div>
+            <div id="k-dot" class="k-val" style="color:var(--blu)">24</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Similarità coseno</div>
+            <div id="k-sim" class="k-val" style="color:var(--verde)">0.960</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Distanza (&lt;=&gt;)</div>
+            <div id="k-dist" class="k-val" style="color:var(--viola)">0.040</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MAT B -->
+  <section id="tab-matb" class="panel">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <h2 style="margin-bottom:4px">Clicca sulle celle per accendere o spegnere il documento atteso</h2>
+          <p class="sub" style="margin:0">Verde = documento pertinente trovato in quella posizione; linea tratteggiata = taglio a <span class="mono">k</span>.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label for="k-cut" style="font-weight:700;font-size:14px">Taglio k:</label>
+          <input id="k-cut" type="range" min="1" max="5" step="1" value="3" style="width:120px;accent-color:var(--blu)">
+          <span id="k-cut-pill" class="val-pill">k = 3</span>
+          <button id="btn-matb-lesson" class="preset-btn">Dati lezione</button>
+          <button id="btn-matb-top1" class="preset-btn secondary">Tutto al 1° posto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="matb-table" id="matb-grid"></table>
+      <div class="kpi-row" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="kpi" style="background:var(--blu-t);border-color:var(--blu)">
+          <div class="k-label">Precision@k media</div>
+          <div id="m-prec" class="k-val" style="color:var(--blu)">20.0%</div>
+        </div>
+        <div class="kpi" style="background:var(--verde-t);border-color:var(--verde)">
+          <div class="k-label" id="lbl-rk">Recall@3</div>
+          <div id="m-rk" class="k-val" style="color:var(--verde)">60.0%</div>
+        </div>
+        <div class="kpi" style="background:var(--giallo-t);border-color:var(--giallo)">
+          <div class="k-label">Recall@5 (intera lista)</div>
+          <div id="m-r5" class="k-val" style="color:var(--giallo)">80.0%</div>
+        </div>
+        <div class="kpi" style="background:var(--viola-t);border-color:var(--viola)">
+          <div class="k-label">MRR medio</div>
+          <div id="m-mrr" class="k-val" style="color:var(--viola)">0.550</div>
+        </div>
+      </div>
+      <p class="sub" style="margin:10px 0 0">Con 1 solo documento atteso per domanda, il massimo di Precision@k quando k &gt; 1 è 1/k (es. 33.3% per k=3): ecco perché per il retrieval con golden set usiamo Recall@k e MRR.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+// Tabs (supports #tab-ai1, #tab-mata, #tab-matb hash navigation)
+function activateTab(tabId) {
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  if (!btn) return;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(tabId).classList.add("active");
+}
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activateTab(btn.dataset.tab);
+    history.replaceState(null, "", "#" + btn.dataset.tab);
+  });
+});
+if (location.hash && location.hash.startsWith("#tab-")) {
+  activateTab(location.hash.slice(1));
+}
+
+// ================= TAB 1: AI 1 =================
+let tZeroMode = false;
+let currentAI1Items = [];
+let currentAI1Probs = [];
+const lChiuso = document.getElementById("l-chiuso");
+const lRisolto = document.getElementById("l-risolto");
+const lAperto = document.getElementById("l-aperto");
+const tSlider = document.getElementById("temp-slider");
+
+function renderNoExpBox(items) {
+  const box = document.getElementById("ai1-noexp");
+  const rawSum = items.reduce((a, x) => a + x.logit, 0);
+  const hasNeg = items.some(x => x.logit < 0);
+  const hasZero = items.some(x => x.logit === 0);
+  if (Math.abs(rawSum) < 1e-9) {
+    box.className = "step-box rosso";
+    box.innerHTML = `<strong>Cosa succederebbe senza exp?</strong> Somma logit = 0.0 -> divisione per zero (impossibile!).`;
+  } else {
+    const pcts = items.map(x => `${x.name} ${((x.logit / rawSum) * 100).toFixed(1)}%`).join(" · ");
+    if (hasNeg) {
+      box.className = "step-box rosso";
+      box.innerHTML = `<strong>Cosa succederebbe senza exp?</strong> logit / ${rawSum.toFixed(1)}: ${pcts} (escono valori negativi o fuori scala!).`;
+    } else if (hasZero) {
+      box.className = "step-box giallo";
+      box.innerHTML = `<strong>Cosa succederebbe senza exp?</strong> logit / ${rawSum.toFixed(1)}: ${pcts} (con 0.0 quel candidato sparisce del tutto).`;
+    } else {
+      box.className = "step-box";
+      box.innerHTML = `<strong>Cosa succederebbe senza exp?</strong> logit / ${rawSum.toFixed(1)}: ${pcts} (qui sono tutti &gt; 0, ma appena uno scende a 0 o sotto si rompe).`;
+    }
+  }
+}
+
+function spinWheel() {
+  if (!currentAI1Items.length) return;
+  const counts = { chiuso: 0, risolto: 0, aperto: 0 };
+  const chips = [];
+  for (let i = 0; i < 10; i++) {
+    let r = Math.random();
+    let acc = 0;
+    let chosen = currentAI1Items[currentAI1Items.length - 1];
+    for (let j = 0; j < currentAI1Items.length; j++) {
+      acc += currentAI1Probs[j];
+      if (r <= acc) { chosen = currentAI1Items[j]; break; }
+    }
+    counts[chosen.name] += 1;
+    chips.push(`<span class="token-chip" style="background:${chosen.col}">${i + 1}. ${chosen.name}</span>`);
+  }
+  document.getElementById("ai1-draws").innerHTML = chips.join("");
+  document.getElementById("ai1-spin-summary").textContent =
+    `Risultato su 10 estrazioni con queste percentuali: chiuso ${counts.chiuso} · risolto ${counts.risolto} · aperto ${counts.aperto}`;
+}
+
+function renderAI1() {
+  const items = [
+    { name: "chiuso", logit: parseFloat(lChiuso.value), col: "#3473a5", cls: "blu" },
+    { name: "risolto", logit: parseFloat(lRisolto.value), col: "#2e8b57", cls: "verde" },
+    { name: "aperto", logit: parseFloat(lAperto.value), col: "#c99a00", cls: "giallo" },
+  ];
+  document.getElementById("v-chiuso").textContent = items[0].logit.toFixed(1);
+  document.getElementById("v-risolto").textContent = items[1].logit.toFixed(1);
+  document.getElementById("v-aperto").textContent = items[2].logit.toFixed(1);
+
+  const T = parseFloat(tSlider.value);
+  document.getElementById("v-temp").textContent = tZeroMode ? "0" : T.toFixed(1);
+  document.getElementById("btn-t0").classList.toggle("active-toggle", tZeroMode);
+
+  let probs = [];
+  let stepsHtml = "";
+  if (tZeroMode) {
+    const maxLogit = Math.max(...items.map(x => x.logit));
+    const winners = items.filter(x => x.logit === maxLogit).length;
+    probs = items.map(x => (x.logit === maxLogit ? 1 / winners : 0));
+    document.getElementById("ai1-note").textContent = "Con T = 0 non si divide per zero: l'API sceglie sempre il candidato con logit più alto (100%).";
+    stepsHtml = items.map((x, i) =>
+      `<div class="step-box ${x.cls}">${x.name.padEnd(8)} logit = ${x.logit.toFixed(1)}  ->  prob = ${(probs[i]*100).toFixed(1)}%</div>`
+    ).join("");
+    document.getElementById("ai1-sum").textContent = "Modalità deterministica: nessun calcolo math.exp(logit / 0).";
+  } else {
+    document.getElementById("ai1-note").textContent = T < 0.5
+      ? "Temperatura bassa: il candidato più alto schiaccia gli altri."
+      : (T > 2.5 ? "Temperatura alta: le percentuali si avvicinano e anche le parole deboli possono uscire."
+                 : "Ogni logit viene diviso per T prima di calcolare math.exp.");
+    const exps = items.map(x => Math.exp(x.logit / T));
+    const sumExp = exps.reduce((a, b) => a + b, 0);
+    probs = exps.map(e => e / sumExp);
+    stepsHtml = items.map((x, i) => {
+      const scaled = (x.logit / T).toFixed(2);
+      const exStr = exps[i] > 999 ? exps[i].toExponential(2) : exps[i].toFixed(2);
+      const sumStr = sumExp > 999 ? sumExp.toExponential(2) : sumExp.toFixed(2);
+      return `<div class="step-box ${x.cls}">${x.name.padEnd(8)} exp(${x.logit.toFixed(1)} / ${T.toFixed(1)}) = exp(${scaled}) = ${exStr}  ->  / ${sumStr} = ${(probs[i]*100).toFixed(1)}%</div>`;
+    }).join("");
+    const sumPrint = sumExp > 999 ? sumExp.toExponential(2) : sumExp.toFixed(2);
+    document.getElementById("ai1-sum").textContent = `Somma degli esponenziali = ${sumPrint}  |  Somma percentuali = 100.0%`;
+  }
+
+  currentAI1Items = items;
+  currentAI1Probs = probs;
+  document.getElementById("ai1-steps").innerHTML = stepsHtml;
+  document.getElementById("ai1-strip").innerHTML = items.map((x, i) => {
+    const pct = probs[i] * 100;
+    const label = pct >= 14 ? `${x.name} ${pct.toFixed(1)}%` : (pct >= 7 ? `${pct.toFixed(0)}%` : "");
+    return `<div class="bar-seg" style="width:${pct.toFixed(2)}%;background:${x.col}">${label}</div>`;
+  }).join("");
+  renderNoExpBox(items);
+  spinWheel();
+}
+
+[lChiuso, lRisolto, lAperto].forEach(el => el.addEventListener("input", renderAI1));
+tSlider.addEventListener("input", () => { tZeroMode = false; renderAI1(); });
+document.getElementById("btn-t0").addEventListener("click", () => { tZeroMode = true; renderAI1(); });
+document.getElementById("btn-t02").addEventListener("click", () => { tZeroMode = false; tSlider.value = "0.2"; renderAI1(); });
+document.getElementById("btn-t1").addEventListener("click", () => { tZeroMode = false; tSlider.value = "1.0"; renderAI1(); });
+document.getElementById("btn-t5").addEventListener("click", () => { tZeroMode = false; tSlider.value = "5.0"; renderAI1(); });
+document.getElementById("btn-ai1-neg").addEventListener("click", () => {
+  tZeroMode = false;
+  lChiuso.value = "2.0"; lRisolto.value = "1.0"; lAperto.value = "-3.0"; tSlider.value = "1.0";
+  renderAI1();
+});
+document.getElementById("btn-ai1-reset").addEventListener("click", () => {
+  tZeroMode = false;
+  lChiuso.value = "2.0"; lRisolto.value = "1.0"; lAperto.value = "0.0"; tSlider.value = "1.0";
+  renderAI1();
+});
+document.getElementById("btn-spin").addEventListener("click", spinWheel);
+
+// ================= TAB 2: MAT A =================
+let showUnit = true;
+const uxEl = document.getElementById("ux"), uyEl = document.getElementById("uy");
+const vxEl = document.getElementById("vx"), vyEl = document.getElementById("vy");
+
+document.querySelectorAll("[data-uv]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const [u1, u2, v1, v2] = btn.dataset.uv.split(",").map(Number);
+    uxEl.value = u1; uyEl.value = u2; vxEl.value = v1; vyEl.value = v2;
+    renderMATA();
+  });
+});
+document.getElementById("btn-unit-toggle").addEventListener("click", (e) => {
+  showUnit = !showUnit;
+  e.target.classList.toggle("active-toggle", showUnit);
+  renderMATA();
+});
+[uxEl, uyEl, vxEl, vyEl].forEach(el => el.addEventListener("input", renderMATA));
+
+function svgArrow(x1, y1, x2, y2, color, id, width = 3, dash = "") {
+  const dAttr = dash ? `stroke-dasharray="${dash}"` : "";
+  return `
+    <marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="${color}"/>
+    </marker>
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${dAttr} marker-end="url(#${id})"/>`;
+}
+
+function renderMATA() {
+  const u1 = Number(uxEl.value), u2 = Number(uyEl.value);
+  const v1 = Number(vxEl.value), v2 = Number(vyEl.value);
+  document.getElementById("u-pill").textContent = `[${u1}, ${u2}]`;
+  document.getElementById("v-pill").textContent = `[${v1}, ${v2}]`;
+
+  const dot = u1 * v1 + u2 * v2;
+  const nu = Math.hypot(u1, u2), nv = Math.hypot(v1, v2);
+  const zeroVec = (nu === 0 || nv === 0);
+  const sim = zeroVec ? 0 : dot / (nu * nv);
+  const dist = 1 - sim;
+
+  document.getElementById("k-dot").textContent = String(dot);
+  document.getElementById("k-sim").textContent = zeroVec ? "n/a" : sim.toFixed(3);
+  document.getElementById("k-dist").textContent = zeroVec ? "n/a" : dist.toFixed(3);
+
+  document.getElementById("mata-dot").textContent =
+    `u . v = (${u1} * ${v1}) + (${u2} * ${v2}) = ${u1 * v1} + ${u2 * v2} = ${dot}`;
+  document.getElementById("mata-norms").textContent =
+    `||u|| = sqrt(${u1*u1} + ${u2*u2}) = ${nu.toFixed(2)}  |  ||v|| = sqrt(${v1*v1} + ${v2*v2}) = ${nv.toFixed(2)}`;
+
+  if (zeroVec) {
+    document.getElementById("mata-unit").textContent = "Uno dei due vettori è [0, 0]: non si può dividere per zero (norma 0).";
+    document.getElementById("mata-cos").textContent = "similarità non definita per il vettore nullo [0, 0] (in sicurezza ritorna 0.0).";
+  } else {
+    const uu = [u1 / nu, u2 / nu], uv = [v1 / nv, v2 / nv];
+    document.getElementById("mata-unit").textContent =
+      `Normalizzati: u/||u|| = [${uu[0].toFixed(2)}, ${uu[1].toFixed(2)}]  |  v/||v|| = [${uv[0].toFixed(2)}, ${uv[1].toFixed(2)}]`;
+    document.getElementById("mata-cos").textContent =
+      `similarità = ${dot} / (${nu.toFixed(2)} * ${nv.toFixed(2)}) = ${sim.toFixed(3)}  ->  distanza = 1 - ${sim.toFixed(3)} = ${dist.toFixed(3)}`;
+  }
+
+  // Draw SVG coordinate grid(s)
+  const svg = document.getElementById("svg-mata");
+  let parts = [];
+  // Left grid centered at (165, 200), scale 13 px per unit (-10..10)
+  const ox = showUnit ? 165 : 280, oy = 200, sc = showUnit ? 14 : 17;
+  for (let g = -10; g <= 10; g += 2) {
+    const x = ox + g * sc, y = oy - g * sc;
+    parts.push(`<line x1="${x}" y1="${oy - 10 * sc}" x2="${x}" y2="${oy + 10 * sc}" stroke="${g === 0 ? '#45505c' : '#e8edf2'}" stroke-width="${g === 0 ? 2 : 1}"/>`);
+    parts.push(`<line x1="${ox - 10 * sc}" y1="${y}" x2="${ox + 10 * sc}" y2="${y}" stroke="${g === 0 ? '#45505c' : '#e8edf2'}" stroke-width="${g === 0 ? 2 : 1}"/>`);
+  }
+  if (nu > 0) {
+    parts.push(svgArrow(ox, oy, ox + u1 * sc, oy - u2 * sc, "#3473a5", "mu", 3.5));
+    parts.push(`<text x="${ox + u1 * sc + 6}" y="${oy - u2 * sc - 4}" font-family="Consolas" font-size="13" font-weight="700" fill="#3473a5">u=[${u1},${u2}]</text>`);
+  }
+  if (nv > 0) {
+    parts.push(svgArrow(ox, oy, ox + v1 * sc, oy - v2 * sc, "#2e8b57", "mv", 3.5));
+    parts.push(`<text x="${ox + v1 * sc + 6}" y="${oy - v2 * sc + 14}" font-family="Consolas" font-size="13" font-weight="700" fill="#2e8b57">v=[${v1},${v2}]</text>`);
+  }
+
+  if (showUnit) {
+    // Divider and unit circle panel on the right
+    const ux = 435, uy = 200, r = 95;
+    parts.push(`<line x1="322" y1="20" x2="322" y2="380" stroke="#dce3ea" stroke-width="1.5"/>`);
+    parts.push(`<text x="${ux}" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#45505c">Cerchio unitario (lunghezza = 1)</text>`);
+    parts.push(`<line x1="${ux - r - 18}" y1="${uy}" x2="${ux + r + 18}" y2="${uy}" stroke="#9aa7b5" stroke-width="1.5"/>`);
+    parts.push(`<line x1="${ux}" y1="${uy - r - 18}" x2="${ux}" y2="${uy + r + 18}" stroke="#9aa7b5" stroke-width="1.5"/>`);
+    parts.push(`<circle cx="${ux}" cy="${uy}" r="${r}" fill="none" stroke="#9aa7b5" stroke-width="2" stroke-dasharray="5,5"/>`);
+    if (nu > 0) {
+      parts.push(svgArrow(ux, uy, ux + (u1 / nu) * r, uy - (u2 / nu) * r, "#3473a5", "muu", 3.5));
+    }
+    if (nv > 0) {
+      parts.push(svgArrow(ux, uy, ux + (v1 / nv) * r, uy - (v2 / nv) * r, "#2e8b57", "muv", 3.5, "6,3"));
+    }
+  }
+  svg.innerHTML = parts.join("");
+}
+
+// ================= TAB 3: MAT B =================
+// pos is 1..5 or null (for lesson defaults: D1=1, D2=2, D3=1, D4=null, D5=4)
+let matbState = [
+  [true, false, false, false, false],
+  [false, true, false, false, false],
+  [true, false, false, false, false],
+  [false, false, false, false, false],
+  [false, false, false, true, false],
+];
+const kCutEl = document.getElementById("k-cut");
+
+document.getElementById("btn-matb-lesson").addEventListener("click", () => {
+  matbState = [
+    [true, false, false, false, false],
+    [false, true, false, false, false],
+    [true, false, false, false, false],
+    [false, false, false, false, false],
+    [false, false, false, true, false],
+  ];
+  kCutEl.value = "3";
+  renderMATB();
+});
+document.getElementById("btn-matb-top1").addEventListener("click", () => {
+  matbState = Array.from({ length: 5 }, () => [true, false, false, false, false]);
+  renderMATB();
+});
+kCutEl.addEventListener("input", renderMATB);
+
+function renderMATB() {
+  const k = Number(kCutEl.value);
+  document.getElementById("k-cut-pill").textContent = `k = ${k}`;
+  document.getElementById("lbl-rk").textContent = `Recall@${k}`;
+
+  let html = `<thead><tr><th>Domanda</th>`;
+  for (let c = 1; c <= 5; c++) {
+    html += `<th class="${c === k && k < 5 ? 'cut-after' : ''}">${c}° posto</th>`;
+  }
+  html += `<th>In k=${k}?</th><th>Rango reciproco (1 / pos)</th></tr></thead><tbody>`;
+
+  let sumPrec = 0, sumRk = 0, sumR5 = 0, sumRR = 0;
+  matbState.forEach((row, rIdx) => {
+    const firstHitIdx = row.findIndex(Boolean);
+    const pos = firstHitIdx === -1 ? null : firstHitIdx + 1;
+    const hitsInK = row.slice(0, k).filter(Boolean).length;
+    const totalHits = Math.max(1, row.filter(Boolean).length); // at least 1 expected per row
+    const prec = hitsInK / k;
+    const recK = hitsInK > 0 ? Math.min(1, hitsInK / totalHits) : 0;
+    const rec5 = row.some(Boolean) ? 1 : 0;
+    const rr = pos ? 1 / pos : 0;
+
+    sumPrec += prec;
+    sumRk += recK;
+    sumR5 += rec5;
+    sumRR += rr;
+
+    html += `<tr><td class="mono" style="font-weight:700">D${rIdx + 1}</td>`;
+    for (let c = 0; c < 5; c++) {
+      const hit = row[c];
+      const cutCls = (c + 1 === k && k < 5) ? "cut-after" : "";
+      html += `<td class="${cutCls}"><button class="slot-btn ${hit ? 'hit' : ''}" data-r="${rIdx}" data-c="${c}">${hit ? 'GIUSTO' : '-'}</button></td>`;
+    }
+    html += `<td class="mono" style="font-weight:700;color:${recK > 0 ? 'var(--verde)' : 'var(--rosso)'}">${recK > 0 ? 'Sì' : 'No'}</td>`;
+    const rrLabel = pos ? `1/${pos} = ${rr.toFixed(2)}` : "0.00";
+    html += `<td class="mono"><span class="mini-bar-bg"><span class="mini-bar-fill" style="display:block;width:${rr * 100}%"></span></span>${rrLabel}</td></tr>`;
+  });
+  html += `</tbody>`;
+  const grid = document.getElementById("matb-grid");
+  grid.innerHTML = html;
+
+  grid.querySelectorAll(".slot-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const r = Number(btn.dataset.r), c = Number(btn.dataset.c);
+      matbState[r][c] = !matbState[r][c];
+      renderMATB();
+    });
+  });
+
+  document.getElementById("m-prec").textContent = `${(sumPrec / 5 * 100).toFixed(1)}%`;
+  document.getElementById("m-rk").textContent = `${(sumRk / 5 * 100).toFixed(1)}%`;
+  document.getElementById("m-r5").textContent = `${(sumR5 / 5 * 100).toFixed(1)}%`;
+  document.getElementById("m-mrr").textContent = (sumRR / 5).toFixed(3);
+}
+
+renderAI1();
+renderMATA();
+renderMATB();
+</script>
+</body>
+</html>
